@@ -5,29 +5,22 @@ version: '3.8'
 services:
   # 1. Serviço da Evolution API
   evolution-api:
-    image: atendai/evolution-api:latest # <-- NOME CORRETO DA IMAGEM
+    image: atendai/evolution-api:latest # Ou a versão específica, como v1.8.7
     container_name: evolution-api
     restart: always
-    # Mapeamento de portas: A porta 8080 do container será exposta
-    # O Coolify irá gerenciar o acesso a esta porta através do seu domínio.
     ports:
       - "8080"
-    # Variáveis de Ambiente Essenciais
-    # O Coolify irá injetar estas variáveis a partir da UI.
-    # Você NÃO precisa preencher os valores aqui, apenas definir os nomes.
-    # O Coolify vai sobrescrever os valores.
     environment:
       - DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@postgres:5432/${DB_DATABASE}
       - REDIS_URL=redis://redis:6379
       - AUTHENTICATION_API_KEY=${AUTHENTICATION_API_KEY}
       - AUTHENTICATION_TYPE=api_key
-      - DOTENV_ENABLED=false # Garante que as variáveis do Coolify sejam usadas
-      # Adicione outras variáveis que você usa aqui, como as de webhook, etc.
-      # Ex: - WEBHOOK_GLOBAL_URL=https://seu-webhook.com
-      # Ex: - WEBHOOK_GLOBAL_ENABLED=true
+      # Removi o DOTENV_ENABLED pois vamos usar uma abordagem mais forte
     depends_on:
       - postgres
       - redis
+    # ----> ADICIONE ESTA LINHA ABAIXO <----
+    command: node dist/main
 
   # 2. Serviço do Banco de Dados PostgreSQL
   postgres:
