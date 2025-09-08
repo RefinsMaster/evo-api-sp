@@ -5,7 +5,7 @@ version: '3.8'
 services:
   # 1. Serviço da Evolution API
   evolution-api:
-    image: atendai/evolution-api:latest # Ou a versão específica, como v1.8.7
+    image: atendai/evolution-api:latest # Ou a versão específica que você quer
     container_name: evolution-api
     restart: always
     ports:
@@ -15,12 +15,14 @@ services:
       - REDIS_URL=redis://redis:6379
       - AUTHENTICATION_API_KEY=${AUTHENTICATION_API_KEY}
       - AUTHENTICATION_TYPE=api_key
-      # Removi o DOTENV_ENABLED pois vamos usar uma abordagem mais forte
     depends_on:
       - postgres
       - redis
-    # ----> ADICIONE ESTA LINHA ABAIXO <----
-    command: node dist/main
+    # REMOVA a linha 'command:' que adicionamos antes, se ela ainda existir.
+    # ADICIONE estas três linhas abaixo para forçar o comando de inicialização:
+    entrypoint:
+      - node
+      - dist/main
 
   # 2. Serviço do Banco de Dados PostgreSQL
   postgres:
