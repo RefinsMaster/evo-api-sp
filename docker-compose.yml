@@ -1,42 +1,38 @@
-# Versão do Docker Compose
 version: '3.8'
 
-# Definição dos serviços (containers) da nossa aplicação
 services:
-  # 1. Serviço da Evolution API
   evolution-api:
-    image: atendai/evolution-api:latest # Ou a versão específica que você quer
+    image: atendai/evolution-api:latest
     container_name: evolution-api
     restart: always
     ports:
       - "8080"
     environment:
-      - DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@postgres:5432/${DB_DATABASE}
+      # A MÁGICA ESTÁ AQUI: Usamos as variáveis que o Coolify gera
+      - DATABASE_URL=postgresql://${SERVICE_USER_POSTGRES}:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/postgres
       - REDIS_URL=redis://redis:6379
       - AUTHENTICATION_API_KEY=${AUTHENTICATION_API_KEY}
       - AUTHENTICATION_TYPE=api_key
+      # Adicione AQUI quaisquer outras variáveis da Evolution que você precisa (ex: CHATWOOT_ENABLED=${CHATWOOT_ENABLED})
     depends_on:
       - postgres
       - redis
-    # REMOVA a linha 'command:' que adicionamos antes, se ela ainda existir.
-    # ADICIONE estas três linhas abaixo para forçar o comando de inicialização:
     entrypoint:
       - node
       - dist/main
 
-  # 2. Serviço do Banco de Dados PostgreSQL
   postgres:
     image: postgres:15
     container_name: evolution-postgres
     restart: always
     environment:
-      - POSTGRES_USER=${DB_USER}
-      - POSTGRES_PASSWORD=${DB_PASSWORD}
-      - POSTGRES_DB=${DB_DATABASE}
+      # AQUI TAMBÉM: Dizemos ao Postgres para usar as variáveis do Coolify
+      - POSTGRES_USER=${SERVICE_USER_POSTGRES}
+      - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+      - POSTGRES_DB=postgres # O Coolify cria um banco chamado 'postgres' por padrão
     volumes:
       - evolution-db-data:/var/lib/postgresql/data
 
-  # 3. Serviço do Redis (para cache)
   redis:
     image: redis:7-alpine
     container_name: evolution-redis
@@ -44,7 +40,6 @@ services:
     volumes:
       - evolution-redis-data:/data
 
-# Definição dos volumes para persistir os dados
 volumes:
   evolution-db-data:
   evolution-redis-data:
